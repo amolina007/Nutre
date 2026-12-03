@@ -32,3 +32,15 @@ dialog:has(#batch-form),dialog:has(#scan-review){width:min(1080px,calc(100vw - 3
 [data-valora-criteria] fieldset {min-width:0}
 #mobile-nav a {min-width:0;white-space:nowrap}
 
+
+/* Nutre's circular account mark follows the real Aura session. */
+#account{--session-color:#f1c568;position:relative;flex:0 0 auto;width:58px;height:58px;min-width:58px;min-height:58px;padding:4px;border:3px solid var(--session-color);border-radius:50%;background:var(--navy);box-shadow:0 0 0 3px #ffffff0d;transition:border-color .2s,box-shadow .2s}
+#account img{width:100%;height:100%;border-radius:50%;object-fit:contain}
+#account[data-connection="on"]{--session-color:#6ce09e}
+#account[data-connection="off"]{--session-color:#ff8f86}
+#account:hover{background:#1a2940;box-shadow:0 0 0 4px #ffffff20}
+#account:focus-visible{outline:3px solid #faf7ef;outline-offset:5px}
+.session-symbol{position:absolute;right:-3px;bottom:-2px;display:grid;place-items:center;width:17px;height:17px;border:2px solid var(--navy);border-radius:50%;background:var(--session-color);color:#101b31;font:800 11px/1 system-ui}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+@media(max-width:760px){#account{width:50px;height:50px;min-width:50px;min-height:50px;padding:3px}.identity{gap:12px}.brand{padding-left:12px}}
+@media(prefers-reduced-motion:reduce){#account{transition:none}}

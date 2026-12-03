@@ -1,3 +1,4 @@
+import {mountSessionIndicator} from './session-indicator.js';
 import {openIdeal} from './ideal-pantry.js';
 import {openBatch} from './cooking-batch.js';
 import {openScan} from './pantry-scan.js';
@@ -11,6 +12,7 @@ const db=window.supabase?.createClient('https://utilbunuziotzumuiayu.supabase.co
 window.auraClient=db;
 const household=dev?createHousehold({db,getUser:()=>user,getRecipes:()=>allRecipes,dialog,toast,requireUser,navigate}):null;
 const table=dev?'nutre_dev_documents':'nutre_documents';
+const updateSessionIndicator=mountSessionIndicator(document.querySelector('#account'));
 const main=document.querySelector('main'),modal=document.querySelector('#modal');
 let user=null,docs=[],allRecipes=[...initialRecipes],route='hoy',renderToken=0,loadError=false,timerId=null;
 const iconPaths={hoy:'M3 10 12 3l9 7v11h-6v-7H9v7H3Z',despensa:'M4 8h16l-1 13H5L4 8ZM8 8l2-5m6 5-2-5M8 12v5m4-5v5m4-5v5',recetas:'M7 12a4 4 0 0 1-2-7 4 4 0 0 1 7-1 4 4 0 0 1 7 1 4 4 0 0 1-2 7v9H7v-9Zm0 5h10',aprender:'M12 5C7 2 3 4 3 4v16s4-2 9 1c5-3 9-1 9-1V4s-4-2-9 1Zm0 0v16',planes:'M4 5h16v16H4ZM7 2v6m10-6v6M4 10h16m-12 4h2m4 0h2m-8 4h2'};
@@ -97,4 +99,4 @@ if(b.dataset.confirmDelete){const id=b.dataset.confirmDelete,d=record(id);b.disa
 window.addEventListener('hashchange',()=>{navigate();window.scrollTo({top:0,behavior:'instant'})});
 function sharedScript(path,attrs={}){const s=document.createElement('script');s.src=core+path;for(const [k,v]of Object.entries(attrs))s.setAttribute(k,v);document.head.append(s)}
 sharedScript('/js/aura-hub.js');sharedScript('/js/globo.js',{'data-sitio':'nutre','data-margen-movil':'100'});
-if(db){db.auth.getSession().then(({data})=>{user=data.session?.user||null;navigate()});db.auth.onAuthStateChange((event,session)=>{const changed=user?.id!==session?.user?.id;user=session?.user||null;document.querySelector('#account').dataset.state=user?'on':'off';if(changed)setTimeout(()=>{docs=[];household?.clear();navigate()},0)})}else navigate();
+if(db){db.auth.getSession().then(({data,error})=>{user=data.session?.user||null;updateSessionIndicator(error?'error':user?'on':'off');navigate()}).catch(()=>{updateSessionIndicator('error');navigate()});db.auth.onAuthStateChange((event,session)=>{const changed=user?.id!==session?.user?.id;user=session?.user||null;updateSessionIndicator(user?'on':'off');if(changed)setTimeout(()=>{docs=[];household?.clear();navigate()},0)})}else {updateSessionIndicator('error');navigate()};
