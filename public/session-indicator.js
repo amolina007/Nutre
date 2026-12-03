@@ -10,14 +10,20 @@ export function sessionPresentation(state,online=true){
 // The local signal also works while that script loads or is unavailable.
 export function mountSessionIndicator(button){
  let fallback='loading';
- const render=()=>{const info=sessionPresentation(button.dataset.estado||fallback,navigator.onLine);
+ const render=()=>{const info=sessionPresentation(button.dataset.estado||button.dataset.state||fallback,navigator.onLine);
   button.dataset.connection=info.state;
   button.setAttribute('aria-label',info.label);button.title=info.label;
   button.querySelector('.session-symbol').textContent=info.symbol;
   button.querySelector('.session-description').textContent=info.label;
  };
- new MutationObserver(render).observe(button,{attributes:true,attributeFilter:['data-estado']});
+ new MutationObserver(render).observe(button,{attributes:true,attributeFilter:['data-estado','data-state']});
  window.addEventListener('online',render);window.addEventListener('offline',render);
  render();
  return state=>{fallback=state;render()};
+}
+
+// Load independently from the portal's cached application bundle.
+if(typeof document!=='undefined'){
+ const button=document.querySelector('#account');
+ if(button)mountSessionIndicator(button);
 }
